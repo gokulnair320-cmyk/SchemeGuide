@@ -21,7 +21,7 @@ const matchesRule = (user, rule) => {
 };
 
 const isEligible = (user, scheme) => {
-  return scheme.rules.some(rule => matchesRule(user, rule));
+  return scheme.rules.every(rule => matchesRule(user, rule));
 };
 
 const filterEligibleSchemes = (user, schemes) => {

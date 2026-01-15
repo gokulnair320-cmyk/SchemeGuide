@@ -33,9 +33,13 @@ function EligibilityPage() {
     lastName: "",
     age: "",
     gender: "",
+    caste: "",
     state: "",
     area: "",
     disability: "No",
+    disabilityPercentage: "",   
+    minority: "",              
+    maritalStatus: "",         
     category: "",
     income: "",
   });
@@ -65,10 +69,10 @@ function EligibilityPage() {
           formData.income === "Below ₹1 Lakh"
             ? 100000
             : formData.income === "₹1 – 2.5 Lakh"
-            ? 250000
-            : formData.income === "₹2.5 – 5 Lakh"
-            ? 500000
-            : 1000000,
+              ? 250000
+              : formData.income === "₹2.5 – 5 Lakh"
+                ? 500000
+                : 1000000,
         category: formData.category.toUpperCase(),
       };
 
@@ -115,13 +119,12 @@ function EligibilityPage() {
                   {stepInfo.map((step, index) => (
                     <div
                       key={index}
-                      className={`step-indicator ${
-                        currentStep === index + 1
-                          ? "active"
-                          : currentStep > index + 1
+                      className={`step-indicator ${currentStep === index + 1
+                        ? "active"
+                        : currentStep > index + 1
                           ? "completed"
                           : ""
-                      }`}
+                        }`}
                     >
                       <span className="step-number">
                         {currentStep > index + 1 ? "✓" : index + 1}
@@ -248,20 +251,63 @@ function EligibilityPage() {
                       </div>
                     </div>
 
-                    <div className="form-group">
-                      <label>Do you have a disability?</label>
-                      <select
-                        value={formData.disability}
-                        onChange={(e) =>
-                          setFormData({ ...formData, disability: e.target.value })
-                        }
-                      >
-                        <option>No</option>
-                        <option>Yes</option>
-                      </select>
+                    <div className="form-row">
+                      <div className="form-group">
+                        <label>Do you have a disability?</label>
+                        <select
+                          value={formData.disability}
+                          onChange={(e) =>
+                            setFormData({ ...formData, disability: e.target.value })
+                          }
+                        >
+                          <option>No</option>
+                          <option>Yes</option>
+                        </select>
+                      </div>
+                      <div className="form-group">
+                        <label>Caste</label>
+                        <select
+                          value={formData.caste}
+                          onChange={(e) =>
+                            setFormData({ ...formData, caste: e.target.value })
+                          }
+                        >
+                          <option value="">Select Caste</option>
+                          <option>General</option>
+                          <option>OBC</option>
+                          <option>PVTG</option>
+                          <option>SC</option>
+                          <option>ST</option>
+                          <option>DNT</option>
+                        </select>
+                      </div>
                     </div>
+
+
                   </>
                 )}
+
+                {/* Marital Status: Only for Female & age >= 18 */}
+                {formData.gender === "Female" && Number(formData.age) >= 18 && (
+
+                  <div className="form-group">
+                    <label>Marital Status</label>
+                    <select
+                      value={formData.maritalStatus}
+                      onChange={(e) =>
+                        setFormData({ ...formData, maritalStatus: e.target.value })
+                      }
+                    >
+                      <option value="">Select marital status</option>
+                      <option>Married</option>
+                      <option>Unmarried</option>
+                      <option>Widow</option>
+                      <option>Divorced</option>
+                    </select>
+                  </div>
+
+                )}
+
 
                 {/* STEP 2: Category */}
                 {currentStep === 2 && (
@@ -273,9 +319,8 @@ function EligibilityPage() {
                       {categories.map((cat) => (
                         <div
                           key={cat.value}
-                          className={`category-card ${
-                            formData.category === cat.value ? "selected" : ""
-                          }`}
+                          className={`category-card ${formData.category === cat.value ? "selected" : ""
+                            }`}
                           onClick={() =>
                             setFormData({ ...formData, category: cat.value })
                           }
@@ -298,9 +343,8 @@ function EligibilityPage() {
                       {incomeRanges.map((range) => (
                         <div
                           key={range.value}
-                          className={`income-card ${
-                            formData.income === range.value ? "selected" : ""
-                          }`}
+                          className={`income-card ${formData.income === range.value ? "selected" : ""
+                            }`}
                           onClick={() =>
                             setFormData({ ...formData, income: range.value })
                           }

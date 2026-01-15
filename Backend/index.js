@@ -2,12 +2,8 @@ const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
 const schemeRoutes = require("./routes/schemeRoutes");
+
 const app = express();
-
-
-
-
-
 
 // allow requests from frontend
 app.use(cors());
