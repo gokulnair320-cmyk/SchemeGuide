@@ -264,6 +264,7 @@ function EligibilityPage() {
                           <option>Yes</option>
                         </select>
                       </div>
+                      {/* added on my own */}
                       <div className="form-group">
                         <label>Caste</label>
                         <select
@@ -272,7 +273,7 @@ function EligibilityPage() {
                             setFormData({ ...formData, caste: e.target.value })
                           }
                         >
-                          <option value="">Select Caste</option>
+                          <option value="">Select Caste</option>   
                           <option>General</option>
                           <option>OBC</option>
                           <option>PVTG</option>
