@@ -37,11 +37,25 @@ function EligibilityPage() {
     state: "",
     area: "",
     disability: "No",
-    disabilityPercentage: "",   
-    minority: "",              
-    maritalStatus: "",         
+    disabilityPercentage: "",
+    minority: "",
+    maritalStatus: "",
     category: "",
     income: "",
+
+    // Step 2
+    isStudent: "",
+    employmentType: "",
+    isGovEmployee: "",
+
+    // NEW FOR STEP 3
+    isBPL: "",
+    bplType: "",
+    familyIncome: "",
+    parentIncome: "",
+    occupation: "",
+    annualIncome: "",
+    familyAnnualIncome: "",
   });
 
   const totalSteps = 3;
@@ -273,7 +287,7 @@ function EligibilityPage() {
                             setFormData({ ...formData, caste: e.target.value })
                           }
                         >
-                          <option value="">Select Caste</option>   
+                          <option value="">Select Caste</option>
                           <option>General</option>
                           <option>OBC</option>
                           <option>PVTG</option>
@@ -284,81 +298,478 @@ function EligibilityPage() {
                       </div>
                     </div>
 
+                    {/* Disability Status: Only for No */}
+                    {formData.disability === "No" && (
+                      <div className="form-group">
+                        <label>Do you belong to a minority community?</label>
+                        <select
+                          value={formData.minority}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              minority: e.target.value
+                            })
+                          }
+                        >
+                          <option value="">Select</option>
+                          <option value="Yes">Yes</option>
+                          <option value="No">No</option>
+                        </select>
+                      </div>
+                    )}
+
+                    {/* Disability Status: Only for Yes */}
+                    {formData.disability === "Yes" && (
+                      <div className="form-group">
+                        <label>Disability Percentage</label>
+                        <input
+                          type="number"
+                          min="1"
+                          max="100"
+                          placeholder="Enter disability percentage"
+                          value={formData.disabilityPercentage}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              disabilityPercentage: e.target.value
+                            })
+                          }
+                        />
+                      </div>
+                    )}
+
+                    {/* Marital Status: Only for Female & age >= 18 */}
+                    {formData.gender === "Female" && Number(formData.age) >= 18 && (
+
+                      <div className="form-group">
+                        <label>Marital Status</label>
+                        <select
+                          value={formData.maritalStatus}
+                          onChange={(e) =>
+                            setFormData({ ...formData, maritalStatus: e.target.value })
+                          }
+                        >
+                          <option value="">Select marital status</option>
+                          <option>Married</option>
+                          <option>Unmarried</option>
+                          <option>Widow</option>
+                          <option>Divorced</option>
+                        </select>
+                      </div>
+
+                    )}
+
 
                   </>
                 )}
-
-                {/* Marital Status: Only for Female & age >= 18 */}
-                {formData.gender === "Female" && Number(formData.age) >= 18 && (
-
-                  <div className="form-group">
-                    <label>Marital Status</label>
-                    <select
-                      value={formData.maritalStatus}
-                      onChange={(e) =>
-                        setFormData({ ...formData, maritalStatus: e.target.value })
-                      }
-                    >
-                      <option value="">Select marital status</option>
-                      <option>Married</option>
-                      <option>Unmarried</option>
-                      <option>Widow</option>
-                      <option>Divorced</option>
-                    </select>
-                  </div>
-
-                )}
-
 
                 {/* STEP 2: Category */}
                 {currentStep === 2 && (
                   <>
-                    <p className="step-description">
-                      Select the category that best describes you:
-                    </p>
-                    <div className="category-grid">
-                      {categories.map((cat) => (
-                        <div
-                          key={cat.value}
-                          className={`category-card ${formData.category === cat.value ? "selected" : ""
-                            }`}
-                          onClick={() =>
-                            setFormData({ ...formData, category: cat.value })
+                    {/* 1️⃣ Are you a student? */}
+                    <div className="form-group">
+                      <label>Are you a student?</label>
+                      <select
+                        value={formData.isStudent}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            isStudent: e.target.value,
+
+                            // Reset sub-fields
+                            employmentType: "",
+                            isGovEmployee: ""
+                          })
+                        }
+                      >
+                        <option value="">Select</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                      </select>
+                    </div>
+
+                    {/* 2️⃣ If NOT a student → show employment status */}
+                    {formData.isStudent === "No" && (
+                      <div className="form-group">
+                        <label>Employment Status</label>
+                        <select
+                          value={formData.employmentType}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              employmentType: e.target.value,
+                              isGovEmployee: "" // reset
+                            })
                           }
                         >
-                          <div className="icon">{cat.icon}</div>
-                          <div className="label">{cat.label}</div>
-                        </div>
-                      ))}
-                    </div>
+                          <option value="">Select employment type</option>
+                          <option value="Unemployed">Unemployed</option>
+                          <option value="Employed">Employed</option>
+                          <option value="Self-Employed">Self-Employed / Entrepreneur</option>
+                        </select>
+                      </div>
+                    )}
+
+                    {/* 3️⃣ If Employed → ask gov employee */}
+                    {formData.employmentType === "Employed" && (
+                      <div className="form-group">
+                        <label>Are you a Government employee?</label>
+                        <select
+                          value={formData.isGovEmployee}
+                          onChange={(e) =>
+                            setFormData({ ...formData, isGovEmployee: e.target.value })
+                          }
+                        >
+                          <option value="">Select</option>
+                          <option value="Yes">Yes</option>
+                          <option value="No">No</option>
+                        </select>
+                      </div>
+                    )}
                   </>
                 )}
+
 
                 {/* STEP 3: Income */}
                 {currentStep === 3 && (
                   <>
-                    <p className="step-description">
-                      Select your annual household income range:
-                    </p>
-                    <div className="income-grid">
-                      {incomeRanges.map((range) => (
-                        <div
-                          key={range.value}
-                          className={`income-card ${formData.income === range.value ? "selected" : ""
-                            }`}
-                          onClick={() =>
-                            setFormData({ ...formData, income: range.value })
-                          }
-                        >
-                          <div className="amount">{range.label}</div>
+                    {/* STUDENT PATH */}
+                    {formData.isStudent === "Yes" && (
+                      <>
+                        {/* Ask BPL */}
+                        <div className="form-group">
+                          <label>Are you from the BPL category?</label>
+                          <select
+                            value={formData.isBPL}
+                            onChange={(e) =>
+                              setFormData({
+                                ...formData,
+                                isBPL: e.target.value,
+                                bplType: "",
+                                familyIncome: "",
+                                parentIncome: ""
+                              })
+                            }
+                          >
+                            <option value="">Select</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                          </select>
                         </div>
-                      ))}
-                    </div>
+
+                        {/* BPL = YES → BPL Condition */}
+                        {formData.isBPL === "Yes" && (
+                          <div className="form-group">
+                            <label>Are you in any of the following conditions — Destitute, Penury, Extreme Hardship, Distress?</label>
+                            <select
+                              value={formData.bplType}
+                              onChange={(e) =>
+                                setFormData({
+                                  ...formData,
+                                  bplType: e.target.value,
+                                  familyIncome: "",
+                                  parentIncome: ""
+                                })
+                              }
+                            >
+                              <option value="">Select</option>
+                              <option value="Yes">Yes</option>
+                              <option value="No">No</option>
+                            </select>
+                          </div>
+                        )}
+
+                        {/* BPL = NO → Ask incomes */}
+                        {formData.isBPL === "No" && (
+                          <>
+                            <div className="form-group">
+                              <label>Annual Household / Family Income</label>
+                              <input
+                                type="number"
+                                value={formData.familyIncome}
+                                onChange={(e) => setFormData({ ...formData, familyIncome: e.target.value })}
+                              />
+                            </div>
+
+                            <div className="form-group">
+                              <label>Parent / Guardian Annual Income</label>
+                              <input
+                                type="number"
+                                value={formData.parentIncome}
+                                onChange={(e) => setFormData({ ...formData, parentIncome: e.target.value })}
+                              />
+                            </div>
+                          </>
+                        )}
+                      </>
+                    )}
+
+                    {formData.isStudent === "No" && formData.employmentType === "Unemployed" && (
+                      <>
+                        <div className="form-group">
+                          <label>Are you from BPL category?</label>
+                          <select
+                            value={formData.isBPL}
+                            onChange={(e) =>
+                              setFormData({
+                                ...formData,
+                                isBPL: e.target.value,
+                                bplType: "",
+                                familyIncome: "",
+                                parentIncome: ""
+                              })
+                            }
+                          >
+                            <option value="">Select</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                          </select>
+                        </div>
+
+                        {formData.isBPL === "Yes" && (
+                          <div className="form-group">
+                            <label>Are you in any of the following conditions —
+                              Destitute / Penury / Extreme Hardship / Distress?</label>
+                            <select
+                              value={formData.bplType}
+                              onChange={(e) => setFormData({ ...formData, bplType: e.target.value })}
+                            >
+                              <option value="">Select</option>
+                              <option value="Yes">Yes</option>
+                              <option value="No">No</option>
+                            </select>
+                          </div>
+                        )}
+
+                        {formData.isBPL === "No" && (
+                          <div className="form-group">
+                            <label>Annual Family Income</label>
+                            <input
+                              type="number"
+                              value={formData.familyIncome}
+                              onChange={(e) => setFormData({ ...formData, familyIncome: e.target.value })}
+                            />
+                          </div>
+                        )}
+                      </>
+                    )}
+
+                    {formData.employmentType === "Employed" && formData.isGovEmployee === "Yes" && (
+                      <>
+                        <div className="form-group">
+                          <label>Your Annual Income</label>
+                          <input
+                            type="number"
+                            value={formData.annualIncome}
+                            onChange={(e) => setFormData({ ...formData, annualIncome: e.target.value })}
+                          />
+                        </div>
+
+                        <div className="form-group">
+                          <label>Family Annual Income</label>
+                          <input
+                            type="number"
+                            value={formData.familyAnnualIncome}
+                            onChange={(e) => setFormData({ ...formData, familyAnnualIncome: e.target.value })}
+                          />
+                        </div>
+                      </>
+                    )}
+
+                    {formData.employmentType === "Employed" && formData.isGovEmployee === "No" && (
+                      <>
+                        <div className="form-group">
+                          <label>Your Occupation</label>
+                          <input
+                            type="text"
+                            value={formData.occupation}
+                            onChange={(e) => setFormData({ ...formData, occupation: e.target.value })}
+                          />
+                        </div>
+
+                        {/* BPL SELECT */}
+                        <div className="form-group">
+                          <label>Are you from the BPL (Below Poverty Line) category?</label>
+                          <select
+                            value={formData.isBPL}
+                            onChange={(e) =>
+                              setFormData({
+                                ...formData,
+                                isBPL: e.target.value,
+
+                                // reset all deeper fields
+                                bplType: "",
+                                familyIncome: "",
+                                parentIncome: ""
+                              })
+                            }
+                          >
+                            <option value="">Select</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                          </select>
+                        </div>
+
+                        {/* BPL = YES → Ask Condition */}
+                        {formData.isBPL === "Yes" && (
+                          <div className="form-group">
+                            <label>
+                              Are you in any of the following conditions —
+                              Destitute / Penury / Extreme Hardship / Distress?
+                            </label>
+                            <select
+                              value={formData.bplType}
+                              onChange={(e) =>
+                                setFormData({
+                                  ...formData,
+                                  bplType: e.target.value,
+
+                                  // reset these fields since BPL YES does NOT use income
+                                  familyIncome: "",
+                                  parentIncome: ""
+                                })
+                              }
+                            >
+                              <option value="">Select</option>
+                              <option value="Yes">Yes</option>
+                              <option value="No">No</option>
+                            </select>
+                          </div>
+                        )}
+
+                        {/* BPL = NO → Ask Income Fields */}
+                        {formData.isBPL === "No" && (
+                          <>
+                            <div className="form-group">
+                              <label>Annual Household / Family Income</label>
+                              <input
+                                type="number"
+                                placeholder="Enter family income"
+                                value={formData.familyIncome}
+                                onChange={(e) =>
+                                  setFormData({ ...formData, familyIncome: e.target.value })
+                                }
+                              />
+                            </div>
+
+                            <div className="form-group">
+                              <label>Parent / Guardian Annual Income</label>
+                              <input
+                                type="number"
+                                placeholder="Enter parent/guardian income"
+                                value={formData.parentIncome}
+                                onChange={(e) =>
+                                  setFormData({ ...formData, parentIncome: e.target.value })
+                                }
+                              />
+                            </div>
+                          </>
+                        )}
+
+                      </>
+                    )}
+
+                    {formData.employmentType === "Self-Employed" && (
+                      <>
+                        <div className="form-group">
+                          <label>Your Occupation</label>
+                          <input
+                            type="text"
+                            value={formData.occupation}
+                            onChange={(e) => setFormData({ ...formData, occupation: e.target.value })}
+                          />
+                        </div>
+
+                        {/* BPL SELECT */}
+                        <div className="form-group">
+                          <label>Are you from the BPL (Below Poverty Line) category?</label>
+                          <select
+                            value={formData.isBPL}
+                            onChange={(e) =>
+                              setFormData({
+                                ...formData,
+                                isBPL: e.target.value,
+
+                                // reset all deeper fields
+                                bplType: "",
+                                familyIncome: "",
+                                parentIncome: ""
+                              })
+                            }
+                          >
+                            <option value="">Select</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                          </select>
+                        </div>
+
+                        {/* BPL = YES → Ask Condition */}
+                        {formData.isBPL === "Yes" && (
+                          <div className="form-group">
+                            <label>
+                              Are you in any of the following conditions —
+                              Destitute / Penury / Extreme Hardship / Distress?
+                            </label>
+                            <select
+                              value={formData.bplType}
+                              onChange={(e) =>
+                                setFormData({
+                                  ...formData,
+                                  bplType: e.target.value,
+
+                                  // reset these fields since BPL YES does NOT use income
+                                  familyIncome: "",
+                                  parentIncome: ""
+                                })
+                              }
+                            >
+                              <option value="">Select</option>
+                              <option value="Yes">Yes</option>
+                              <option value="No">No</option>
+                            </select>
+                          </div>
+                        )}
+
+                        {/* BPL = NO → Ask Income Fields */}
+                        {formData.isBPL === "No" && (
+                          <>
+                            <div className="form-group">
+                              <label>Annual Household / Family Income</label>
+                              <input
+                                type="number"
+                                placeholder="Enter family income"
+                                value={formData.familyIncome}
+                                onChange={(e) =>
+                                  setFormData({ ...formData, familyIncome: e.target.value })
+                                }
+                              />
+                            </div>
+
+                            <div className="form-group">
+                              <label>Parent / Guardian Annual Income</label>
+                              <input
+                                type="number"
+                                placeholder="Enter parent/guardian income"
+                                value={formData.parentIncome}
+                                onChange={(e) =>
+                                  setFormData({ ...formData, parentIncome: e.target.value })
+                                }
+                              />
+                            </div>
+                          </>
+                        )}
+
+                      </>
+                    )}
+
+
+                    {/* 5️⃣ Submit Button */}
                     <button className="submit-btn" onClick={handleSubmit}>
                       Find Eligible Schemes
                     </button>
                   </>
                 )}
+
               </div>
             </div>
           </div>
