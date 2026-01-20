@@ -1,5 +1,8 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./EligibilityPage.css";
+console.log("Eligible Schemes Page Loaded");
+
 
 const categories = [
   { value: "Unemployed", icon: "🔍", label: "Unemployed" },
@@ -26,6 +29,7 @@ const stepInfo = [
 ];
 
 function EligibilityPage() {
+  const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
   const [direction, setDirection] = useState("next");
   const [formData, setFormData] = useState({
@@ -74,36 +78,51 @@ function EligibilityPage() {
     }
   };
 
-  const handleSubmit = async () => {
-    try {
-      const formattedData = {
-        ...formData,
-        age: Number(formData.age),
-        income:
-          formData.income === "Below ₹1 Lakh"
-            ? 100000
-            : formData.income === "₹1 – 2.5 Lakh"
-              ? 250000
-              : formData.income === "₹2.5 – 5 Lakh"
-                ? 500000
-                : 1000000,
-        category: formData.category.toUpperCase(),
-      };
 
-      console.log("Sending to backend:", formattedData);
 
-      const res = await fetch("http://localhost:5000/api/eligibility", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formattedData),
-      });
+const handleSubmit = async () => {
+  try {
+    const formattedData = {
+      ...formData,
+      age: Number(formData.age),
+      income:
+        formData.income === "Below ₹1 Lakh"
+          ? 100000
+          : formData.income === "₹1 – 2.5 Lakh"
+            ? 250000
+            : formData.income === "₹2.5 – 5 Lakh"
+              ? 500000
+              : 1000000,
+      category: formData.category.toUpperCase(),
+    };
 
-      const data = await res.json();
-      console.log("Response from backend:", data);
-    } catch (error) {
-      console.error("Submit error:", error);
-    }
-  };
+    console.log("Sending to backend:", formattedData);
+
+    const res = await fetch("http://localhost:5000/api/eligibility", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(formattedData),
+    });
+
+    const data = await res.json();
+    console.log("Response from backend:", data);
+
+    // ⭐ The important part — navigate with state
+    navigate("/eligible-schemes", {
+      state: {
+        eligibleSchemes: data.eligibleSchemes || data, // backend returns either
+      },
+    });
+  } catch (error) {
+    console.error("Submit error:", error);
+
+    // 🔥 Navigate with empty list on failure
+    navigate("/eligible-schemes", {
+      state: { eligibleSchemes: [] },
+    });
+  }
+};
+
 
   return (
     <div className="eligibility-wrapper">

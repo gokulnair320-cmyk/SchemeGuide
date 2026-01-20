@@ -1,5 +1,6 @@
 const Scheme = require("../models/Scheme");
 const { filterEligibleSchemes } = require("../utils/eligibilityEngine");
+const UserInput = require("../models/UserInput");
 
 const getAllSchemes = async (req, res) => {
   try {
@@ -12,13 +13,15 @@ const getAllSchemes = async (req, res) => {
 
 const checkEligibility = async (req, res) => {
   try {
-    const userData = req.body;
+    const user = new UserInput(req.body); // ✅ NORMALIZED USER
     const schemes = await Scheme.find();
 
-    const eligibleSchemes = filterEligibleSchemes(userData, schemes);
+    const eligibleSchemes = filterEligibleSchemes(user, schemes);
+    console.log("NORMALIZED USER INPUT:", user);
 
     res.json(eligibleSchemes);
   } catch (err) {
+    console.error("Eligibility error:", err);
     res.status(500).json({ error: "Server error" });
   }
 };
